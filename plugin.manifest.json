@@ -1,0 +1,59 @@
+{
+  "manifestVersion": 1,
+  "id": "dzhz.calc",
+  "name": "计算器",
+  "summary": "标准与科学两套键盘，四则、括号、百分比、幂与阶乘、三角与对数，带角度制和记忆键，历史记录留在本地。",
+  "version": "0.1.0",
+  "versionCode": 1,
+  "minAppVersionCode": 101,
+  "author": {
+    "name": "Hz6826",
+    "url": "https://github.com/Hz6826"
+  },
+  "authorAvatar": "avatar.png",
+  "projectUrl": "https://github.com/xjtu-dzhz/dzhz-plugin-calculator",
+  "type": "dex",
+  "apiVersion": 2,
+  "dex": {
+    "apk": "plugin.apk",
+    "entryClass": "top.dzhz.plugin.calculator.CalcPlugin",
+    "pages": [
+      {
+        "id": "calc",
+        "title": "计算器",
+        "icon": "task",
+        "iconColor": "#FF8F00"
+      },
+      {
+        "id": "history",
+        "title": "历史记录",
+        "icon": "time",
+        "shortcut": false
+      }
+    ],
+    "tools": [
+      {
+        "name": "calc",
+        "definition": {
+          "type": "function",
+          "function": {
+            "name": "calc",
+            "description": "算一个数学表达式。支持 + - * / ^ ! % 和括号，以及 sin cos tan asin acos atan ln log sqrt cbrt pi e，三角函数按计算器当前的角度/弧度设置算。",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "description": "要算的表达式，例如 (3+4)*2^3 或 sin(30)+ln(2)"
+                }
+              },
+              "required": [
+                "expression"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}
