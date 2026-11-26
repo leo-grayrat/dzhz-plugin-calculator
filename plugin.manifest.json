@@ -41,6 +41,7 @@
             "description": "算一个数学表达式。支持 + - * / ^ ! % 和括号，以及 sin cos tan asin acos atan ln log sqrt cbrt pi e，三角函数按计算器当前的角度/弧度设置算。",
             "parameters": {
               "type": "object",
+              "additionalProperties": false,
               "properties": {
                 "expression": {
                   "type": "string",
