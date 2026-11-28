@@ -10,10 +10,12 @@ import com.xjtu.toolbox.plugin.api.UiCardNode
 import com.xjtu.toolbox.plugin.api.UiColumnNode
 import com.xjtu.toolbox.plugin.api.UiGridNode
 import com.xjtu.toolbox.plugin.api.UiNode
+import com.xjtu.toolbox.plugin.api.UiRichTextNode
 import com.xjtu.toolbox.plugin.api.UiRowNode
 import com.xjtu.toolbox.plugin.api.UiScrollRowNode
 import com.xjtu.toolbox.plugin.api.UiTextColor
 import com.xjtu.toolbox.plugin.api.UiTextNode
+import com.xjtu.toolbox.plugin.api.UiTextSpan
 import com.xjtu.toolbox.plugin.api.UiTextStyle
 import com.xjtu.toolbox.plugin.api.UiWeightNode
 import top.dzhz.plugin.calculator.CalcMode
@@ -56,22 +58,17 @@ internal class CalcPage(private val store: CalcStore) : PluginPage() {
     private fun displayCard(state: CalcState): UiNode {
         val status = mutableListOf<UiNode>()
         state.memoryBadge?.let { status.add(UiBadgeNode(it, UiBadgeTone.Accent)) }
+        if (state.second) status.add(UiBadgeNode("2nd", UiBadgeTone.Neutral))
         status.add(
-            UiTextNode(
-                text = if (state.angleDeg) "DEG" else "RAD",
-                style = UiTextStyle.Caption,
-                secondary = true,
+            UiButtonNode(
+                label = if (state.angleDeg) "DEG" else "RAD",
                 actionId = "angle",
+                style = UiButtonStyle.Plain,
             ),
         )
         val lines = listOf(
-            UiRowNode(status, spacingDp = 8, horizontal = UiAlign.End),
-            UiTextNode(
-                text = state.expression.ifBlank { " " },
-                style = UiTextStyle.Caption,
-                secondary = true,
-                maxLines = 2,
-            ),
+            UiRowNode(status, spacingDp = 8, horizontal = UiAlign.End, vertical = UiAlign.Center),
+            expressionNode(state.expression),
             UiTextNode(
                 text = state.result,
                 style = resultStyle(state.result),
@@ -81,9 +78,23 @@ internal class CalcPage(private val store: CalcStore) : PluginPage() {
             ),
         )
         return UiCardNode(
-            child = UiColumnNode(lines, spacingDp = 4, alignment = UiAlign.End),
-            paddingDp = 16,
+            child = UiColumnNode(lines, spacingDp = 6, alignment = UiAlign.End),
+            paddingDp = 18,
         )
+    }
+
+    /** 表达式拆成「数字」和「运算符 / 函数名」两种颜色，一眼能看出算到哪。 */
+    private fun expressionNode(expr: String): UiNode {
+        if (expr.isBlank()) {
+            return UiTextNode(" ", style = UiTextStyle.Caption, secondary = true)
+        }
+        val text = if (expr.length > 42) "…" + expr.takeLast(41) else expr
+        val spans = TOKEN_RE.findAll(text).map { match ->
+            val token = match.value
+            val number = token.first().isDigit() || token.first() == '.'
+            UiTextSpan(token, color = if (number) null else UiTextColor.Secondary)
+        }.toList()
+        return UiRichTextNode(spans = spans, style = UiTextStyle.Caption)
     }
 
     private fun modeRow(mode: CalcMode): UiNode = UiRowNode(
@@ -154,6 +165,8 @@ internal class CalcPage(private val store: CalcStore) : PluginPage() {
     private class Key(val label: String, val action: String)
 
     private companion object {
+        val TOKEN_RE = Regex("[0-9.]+|[^0-9.]+")
+
         val NORMAL_KEYS = listOf(
             Key("sin", "f:sin"), Key("cos", "f:cos"), Key("tan", "f:tan"),
             Key("ln", "f:ln"), Key("log", "f:log"), Key("√", "f:√"),
