@@ -78,7 +78,7 @@ internal class CalcPage(private val store: CalcStore) : PluginPage() {
             ),
         )
         return UiCardNode(
-            child = UiColumnNode(lines, spacingDp = 6, alignment = UiAlign.End),
+            child = UiColumnNode(lines, spacingDp = 6, alignment = UiAlign.End, fillWidth = true),
             paddingDp = 18,
         )
     }
