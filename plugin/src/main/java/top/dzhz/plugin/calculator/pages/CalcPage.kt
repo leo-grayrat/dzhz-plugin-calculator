@@ -8,6 +8,7 @@ import com.xjtu.toolbox.plugin.api.UiButtonNode
 import com.xjtu.toolbox.plugin.api.UiButtonStyle
 import com.xjtu.toolbox.plugin.api.UiCardNode
 import com.xjtu.toolbox.plugin.api.UiColumnNode
+import com.xjtu.toolbox.plugin.api.UiFillWidthNode
 import com.xjtu.toolbox.plugin.api.UiGridNode
 import com.xjtu.toolbox.plugin.api.UiNode
 import com.xjtu.toolbox.plugin.api.UiRichTextNode
@@ -78,7 +79,7 @@ internal class CalcPage(private val store: CalcStore) : PluginPage() {
             ),
         )
         return UiCardNode(
-            child = UiColumnNode(lines, spacingDp = 6, alignment = UiAlign.End, fillWidth = true),
+            child = UiFillWidthNode(UiColumnNode(lines, spacingDp = 6, alignment = UiAlign.End)),
             paddingDp = 18,
         )
     }
