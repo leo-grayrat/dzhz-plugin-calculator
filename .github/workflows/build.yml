@@ -53,9 +53,13 @@ jobs:
             echo "::warning::没有配 PLUGIN_SIGNING_KEY，这次用临时密钥；产物只适合自己试，别当正式包发"
           fi
 
-      - name: 构建插件 APK
+      - name: 跑内核自测
         run: |
           chmod +x gradlew
+          ./gradlew :plugin:testDebugUnitTest --stacktrace --console=plain
+
+      - name: 构建插件 APK
+        run: |
           ./gradlew :plugin:assembleDebug --stacktrace --console=plain
 
       - name: 打包成插件 zip

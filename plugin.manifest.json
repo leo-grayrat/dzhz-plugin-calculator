@@ -3,8 +3,8 @@
   "id": "dzhz.calc",
   "name": "计算器",
   "summary": "标准与科学两套键盘，四则、括号、百分比、幂与阶乘、三角与对数，带角度制和记忆键，历史记录留在本地。",
-  "version": "0.1.3",
-  "versionCode": 4,
+  "version": "0.1.4",
+  "versionCode": 5,
   "minAppVersionCode": 101,
   "author": {
     "name": "Hz6826",

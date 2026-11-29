@@ -383,7 +383,7 @@ internal object Scanner {
                         "sqrt", "√" -> out.add(Tok.Fn("√"))
                         "cbrt", "∛" -> out.add(Tok.Fn("∛"))
                         "exp" -> out.add(Tok.Fn("eˣ"))
-                        "log10" -> out.add(Tok.Fn("10ˣ"))
+                        "log10" -> out.add(Tok.Fn("log"))
                         else -> out.add(Tok.Fn(hit.lowercase(Locale.US)))
                     }
                 }
