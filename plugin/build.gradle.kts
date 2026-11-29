@@ -30,5 +30,6 @@ android {
 dependencies {
     implementation(project(":plugin-api"))
     implementation("com.ezylang:EvalEx:3.8.0")
+    implementation("ch.obermuhlner:big-math:2.3.2")
     testImplementation("junit:junit:4.13.2")
 }

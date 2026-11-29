@@ -169,15 +169,15 @@ internal class CalcPage(private val store: CalcStore) : PluginPage() {
         val TOKEN_RE = Regex("[0-9.]+|[^0-9.]+")
 
         val NORMAL_KEYS = listOf(
-            Key("sin", "f:sin"), Key("cos", "f:cos"), Key("tan", "f:tan"),
-            Key("ln", "f:ln"), Key("log₁₀", "f:log"), Key("√", "f:√"),
+            Key("sin", "f:SIN("), Key("cos", "f:COS("), Key("tan", "f:TAN("),
+            Key("ln", "f:LOG("), Key("log₁₀", "f:LOG10("), Key("√", "f:SQRT("),
             Key("x²", "k:sq"), Key("xʸ", "k:pow"), Key("1/x", "k:inv"), Key("n!", "k:!"),
             Key("π", "k:pi"), Key("e", "k:e"), Key("(", "k:("), Key(")", "k:)"),
         )
 
         val SECOND_KEYS = listOf(
-            Key("asin", "f:asin"), Key("acos", "f:acos"), Key("atan", "f:atan"),
-            Key("eˣ", "f:eˣ"), Key("10ˣ", "f:10ˣ"), Key("∛", "f:∛"),
+            Key("asin", "f:ASIN("), Key("acos", "f:ACOS("), Key("atan", "f:ATAN("),
+            Key("eˣ", "f:E^("), Key("10ˣ", "f:10^("), Key("∛", "f:CBRT("),
             Key("x³", "k:cube"), Key("xʸ", "k:pow"), Key("1/x", "k:inv"), Key("n!", "k:!"),
             Key("π", "k:pi"), Key("e", "k:e"), Key("(", "k:("), Key(")", "k:)"),
         )

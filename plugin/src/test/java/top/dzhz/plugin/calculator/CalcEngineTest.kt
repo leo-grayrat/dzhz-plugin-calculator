@@ -1,6 +1,7 @@
 package top.dzhz.plugin.calculator
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -38,6 +39,43 @@ class CalcEngineTest {
         }
     }
 
+    @Test fun numericRegression() {
+        assertEquals(1.0, eval("TAN(45)"), 1e-12)
+        assertThrows(CalcException::class.java) { Eval.evaluate("TAN(90)", true) }
+        assertThrows(CalcException::class.java) { Eval.evaluate("TAN(PI/2)", false) }
+        assertEquals(0.125, eval("2^(-3)"), 1e-12)
+        assertEquals(0.5, eval("4^(-0.5)"), 1e-12)
+        assertEquals(7.52316384526264e-37, eval("2^(-120)"), 1e-48)
+        assertEquals("1E-110", formatResult(Eval.evaluate("CBRT(1E-330)", true)))
+        assertEquals(-3.0, eval("CBRT(-27)"), 1e-12)
+        assertEquals(1.0, eval("2sin(30)"), 1e-12)
+        assertThrows(CalcException::class.java) { Eval.evaluate("2^10001", true) }
+    }
+
+    @Test fun keyboardRegression() {
+        val state = CalcState { _, _, _ -> }
+        fun keys(vararg keys: String) = keys.forEach(state::press)
+        keys("k:5", "k:0", "k:%", "k:pow", "k:2", "k:=")
+        assertEquals("0.25", state.result)
+        keys("k:ac", "f:SIN(", "k:)")
+        assertEquals("SIN(", state.expression)
+        keys("k:3", "k:0", "k:+", "k:)")
+        assertEquals("SIN(30+", state.expression)
+        keys("k:del", "k:)", "k:=")
+        assertEquals("0.5", state.result)
+        keys("k:ac", "k:2", "k:+", "k:=")
+        assertEquals("2", state.result)
+        keys("k:ac")
+        repeat(256) { state.press("k:(") }
+        assertTrue(state.expression.length * 2 <= Eval.MAX_LENGTH)
+        state.press("k:1")
+        assertEquals(256, state.expression.length)
+        state.press("k:del")
+        state.press("k:1")
+        state.press("k:=")
+        assertEquals("1", state.result)
+    }
+
     @Test fun keyboardAndHistory() {
         val records = mutableListOf<Triple<String, String, Boolean>>()
         val state = CalcState { expr, result, deg -> records.add(Triple(expr, result, deg)) }
@@ -52,7 +90,7 @@ class CalcEngineTest {
         state.angleDeg = false
         assertEquals(-0.9880316240928618, state.result.toDouble(), 1e-9)
         state.press("k:ac")
-        state.press("f:log")
+        state.press("f:LOG10(")
         for (key in listOf("k:1", "k:0", "k:0", "k:0", "k:=")) state.press(key)
         assertEquals("3", state.result)
         state.fill("100+10")

@@ -8,7 +8,6 @@ internal class CalcState(private val record: (String, String, Boolean) -> Unit) 
     private var input = ""
     private val undo = mutableListOf<String>()
     private var memory: BigDecimal? = null
-    private var lastResult: BigDecimal? = null
 
     var expression = ""
         private set
@@ -33,18 +32,8 @@ internal class CalcState(private val record: (String, String, Boolean) -> Unit) 
             return
         }
         if (key.startsWith("f:")) {
-            val prefix = when (key.substring(2)) {
-                "sin", "cos", "tan", "asin", "acos", "atan" -> key.substring(2).uppercase() + "("
-                "ln" -> "LOG("
-                "log" -> "LOG10("
-                "√" -> "SQRT("
-                "∛" -> "CBRT("
-                "eˣ" -> "E^("
-                "10ˣ" -> "10^("
-                else -> return
-            }
             fresh()
-            appendAtom(prefix)
+            appendAtom(key.removePrefix("f:"))
             return
         }
         when (key) {
@@ -57,7 +46,7 @@ internal class CalcState(private val record: (String, String, Boolean) -> Unit) 
             "k:%" -> wrap("(", ")/100")
             "k:!" -> wrap("FACT(", ")")
             "k:(" -> { fresh(); appendAtom("(") }
-            "k:)" -> if (input.count { it == '(' } > input.count { it == ')' }) edit(input + ")")
+            "k:)" -> if (endsValue() && missingParens(input) > 0) edit(input + ")")
             "k:sq" -> wrap("(", ")^2")
             "k:cube" -> wrap("(", ")^3")
             "k:pow" -> operator('^')
@@ -91,12 +80,11 @@ internal class CalcState(private val record: (String, String, Boolean) -> Unit) 
         input = ""
         undo.clear()
         justEvaluated = false
-        lastResult = null
         refresh()
     }
 
     private fun edit(next: String) {
-        if (next == input || next.length > Eval.MAX_LENGTH) return
+        if (next == input || completed(next).length > Eval.MAX_LENGTH) return
         if (undo.size >= Eval.MAX_LENGTH) undo.removeAt(0)
         undo.add(input)
         input = next
@@ -132,7 +120,7 @@ internal class CalcState(private val record: (String, String, Boolean) -> Unit) 
 
     private fun operator(op: Char) {
         if (justEvaluated) {
-            input = lastResult?.let { if (it.signum() < 0) "($it)" else it.toString() } ?: ""
+            if (input.startsWith("-")) input = "($input)"
             undo.clear()
             justEvaluated = false
         }
@@ -145,20 +133,21 @@ internal class CalcState(private val record: (String, String, Boolean) -> Unit) 
     }
 
     // 只补键盘输入尚未关闭的括号，不做语法分析。
-    private fun completed(): String = input + ")".repeat(
-        (input.count { it == '(' } - input.count { it == ')' }).coerceAtLeast(0),
-    )
+    private fun missingParens(text: String) =
+        (text.count { it == '(' } - text.count { it == ')' }).coerceAtLeast(0)
+
+    private fun completed(text: String = input): String = text + ")".repeat(missingParens(text))
 
     // 一元按键统一作用于当前整条表达式，避免自行解析最后一个操作数。
     private fun wrap(prefix: String, suffix: String) {
         val text = completed()
         if (runCatching { Eval.evaluate(text, angleDeg) }.isFailure) return
-        edit(prefix + text + suffix)
+        edit("($prefix$text$suffix)")
     }
 
     private fun equals() {
         if (input.isBlank()) return
-        val text = completed()
+        val text = completed(input.trimEnd('+', '-', '*', '/', '^'))
         try {
             val value = Eval.evaluate(text, angleDeg)
             val display = formatResult(value)
@@ -166,7 +155,6 @@ internal class CalcState(private val record: (String, String, Boolean) -> Unit) 
             expression = text
             result = display
             error = ""
-            lastResult = value
             input = value.toString()
             undo.clear()
             justEvaluated = true

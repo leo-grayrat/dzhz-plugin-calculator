@@ -38,7 +38,7 @@
           "type": "function",
           "function": {
             "name": "calc",
-            "description": "使用 EvalEx 计算数学表达式。支持 + - * / ^、括号、SIN COS TAN ASIN ACOS ATAN、LOG（自然对数）、LOG10、SQRT、CBRT、FACT、PI、E。阶乘写 FACT(5)，指数写 E^2；% 是取余，百分比用 /100。angle 指定三角函数角度制 deg 或弧度制 rad，不传则跟随界面。",
+            "description": "使用 EvalEx 计算数学表达式。支持 + - * / ^、括号、SIN COS TAN ASIN ACOS ATAN、LOG（自然对数）、LOG10、SQRT、CBRT、FACT、PI、E。阶乘写 FACT(5)，指数写 E^2；% 是取余，百分比用 /100。angle 指定三角函数角度制 deg 或弧度制 rad，不传则跟随界面。 结果统一注明角度模式；幂指数绝对值不超过 10000。",
             "parameters": {
               "type": "object",
               "additionalProperties": false,

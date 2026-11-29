@@ -1,5 +1,6 @@
 package top.dzhz.plugin.calculator
 
+import ch.obermuhlner.math.big.BigDecimalMath
 import com.ezylang.evalex.EvaluationException
 import com.ezylang.evalex.Expression
 import com.ezylang.evalex.config.ExpressionConfiguration
@@ -7,8 +8,11 @@ import com.ezylang.evalex.config.MapBasedFunctionDictionary
 import com.ezylang.evalex.data.EvaluationValue
 import com.ezylang.evalex.functions.AbstractFunction
 import com.ezylang.evalex.functions.FunctionParameter
+import com.ezylang.evalex.functions.FunctionIfc
 import com.ezylang.evalex.functions.basic.FactFunction
 import com.ezylang.evalex.operators.OperatorIfc
+import com.ezylang.evalex.operators.InfixOperator
+import com.ezylang.evalex.operators.arithmetic.InfixPowerOfOperator
 import com.ezylang.evalex.parser.Token
 import java.math.BigDecimal
 import java.math.MathContext
@@ -26,9 +30,10 @@ internal object Eval {
         for (name in listOf("ABS", "LOG", "LOG10", "SQRT", "ROUND", "FLOOR", "CEILING")) {
             functions.addFunction(name, standard.getFunction(name))
         }
-        for (name in listOf("SIN", "COS", "TAN", "ASIN", "ACOS", "ATAN")) {
+        for (name in listOf("SIN", "COS", "ASIN", "ACOS", "ATAN")) {
             functions.addFunction(name, standard.getFunction(if (deg) name else name + "R"))
         }
+        functions.addFunction("TAN", CheckedTangent(deg, standard.getFunction(if (deg) "TAN" else "TANR")))
         functions.addFunction("FACT", CheckedFactorial())
         functions.addFunction("CBRT", CubeRoot())
         return ExpressionConfiguration.builder()
@@ -38,7 +43,7 @@ internal object Eval {
             .maxRecursionDepth(1000)
             .arraysAllowed(false)
             .structuresAllowed(false)
-            .build()
+            .build().also { it.operatorDictionary.addOperator("^", DecimalPower()) }
     }
 
     fun evaluate(expression: String, deg: Boolean): BigDecimal {
@@ -70,11 +75,62 @@ private class CheckedFactorial : FactFunction() {
     }
 }
 
+// 仅做定义域检查，正切求值仍由 EvalEx 完成。
+@FunctionParameter(name = "value")
+private class CheckedTangent(private val degrees: Boolean, private val delegate: FunctionIfc) : AbstractFunction() {
+    override fun evaluate(
+        expression: Expression, functionToken: Token, vararg parameterValues: EvaluationValue,
+    ): EvaluationValue {
+        val angle = parameterValues[0].numberValue.toDouble()
+        val radians = if (degrees) Math.toRadians(angle) else angle
+        if (kotlin.math.abs(Math.cos(radians)) < 1e-12) {
+            throw EvaluationException(functionToken, "正切不存在")
+        }
+        return delegate.evaluate(expression, functionToken, *parameterValues)
+    }
+}
+
+// EvalEx 3.8.0 的负指数倒数使用固定小数位数，改由 big-math 求值。
+// 继承库的运算符优先级，保留右结合；限制极端输入，避免高精度运算无限扩大。
+@InfixOperator(precedence = OperatorIfc.OPERATOR_PRECEDENCE_POWER, leftAssociative = false)
+private class DecimalPower : InfixPowerOfOperator() {
+    override fun evaluate(
+        expression: Expression, operatorToken: Token, vararg operands: EvaluationValue,
+    ): EvaluationValue {
+        if (operands.any { !it.isNumberValue }) {
+            throw EvaluationException.ofUnsupportedDataTypeInOperation(operatorToken)
+        }
+        val base = operands[0].numberValue
+        val exponent = operands[1].numberValue
+        checkMagnitude(base, operatorToken)
+        if (exponent.abs() > BigDecimal(10000)) {
+            throw EvaluationException(operatorToken, "指数绝对值不能超过 10000")
+        }
+        return expression.convertValue(BigDecimalMath.pow(base, exponent, expression.configuration.mathContext))
+    }
+}
+
 @FunctionParameter(name = "value")
 private class CubeRoot : AbstractFunction() {
     override fun evaluate(
         expression: Expression, functionToken: Token, vararg parameterValues: EvaluationValue,
-    ): EvaluationValue = expression.convertDoubleValue(Math.cbrt(parameterValues[0].numberValue.toDouble()))
+    ): EvaluationValue {
+        val value = parameterValues[0].numberValue
+        if (value.signum() == 0) return expression.convertValue(BigDecimal.ZERO)
+        checkMagnitude(value, functionToken)
+        // big-math 的 root 以 Double 估计初值；先缩放至正常范围，避免极小值初值下溢。
+        val shift = Math.floorDiv(BigDecimalMath.exponent(value.abs()), 3)
+        val root = BigDecimalMath.root(
+            value.abs().scaleByPowerOfTen(-3 * shift), BigDecimal(3), expression.configuration.mathContext,
+        ).scaleByPowerOfTen(shift)
+        return expression.convertValue(if (value.signum() < 0) root.negate() else root)
+    }
+}
+
+private fun checkMagnitude(value: BigDecimal, token: Token) {
+    if (value.signum() != 0 && kotlin.math.abs(value.precision().toLong() - value.scale()) > 10000) {
+        throw EvaluationException(token, "数值量级超出计算范围")
+    }
 }
 
 internal fun formatResult(value: BigDecimal): String {
