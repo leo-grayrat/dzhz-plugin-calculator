@@ -37,6 +37,7 @@ plugin/src/main/java/top/dzhz/plugin/calculator/
 
 ```bash
 # 本地（需要 JDK 21 + Android SDK 37）
+./gradlew :plugin:testDebugUnitTest   # 内核自测：对数底数、角度制、阶乘这些
 ./gradlew :plugin:assembleDebug
 
 # 打成能装进盒子的 zip
