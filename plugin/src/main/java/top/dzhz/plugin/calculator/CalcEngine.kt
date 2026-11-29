@@ -37,7 +37,7 @@ internal object Eval {
         }
         operators.addOperator("^", DecimalPower())
         val functions = MapBasedFunctionDictionary()
-        for (name in listOf("ABS", "LOG", "LOG10", "SQRT", "ROUND", "FLOOR", "CEILING")) {
+        for (name in listOf("ABS", "LOG", "LOG10")) {
             functions.addFunction(name, standard.getFunction(name))
         }
         for (name in listOf("SIN", "COS", "ASIN", "ACOS", "ATAN")) {
@@ -45,6 +45,7 @@ internal object Eval {
         }
         functions.addFunction("TAN", CheckedTangent(deg, standard.getFunction(if (deg) "TAN" else "TANR")))
         functions.addFunction("FACT", CheckedFactorial())
+        functions.addFunction("SQRT", SquareRoot())
         functions.addFunction("CBRT", CubeRoot())
         return ExpressionConfiguration.builder()
             .functionDictionary(functions)
@@ -131,21 +132,36 @@ private class DecimalPower : InfixPowerOfOperator() {
     }
 }
 
+@FunctionParameter(name = "value", nonNegative = true)
+private class SquareRoot : AbstractFunction() {
+    override fun evaluate(
+        expression: Expression, functionToken: Token, vararg parameterValues: EvaluationValue,
+    ): EvaluationValue = expression.convertValue(
+        scaledRoot(parameterValues[0].numberValue, 2, expression.configuration.mathContext, functionToken),
+    )
+}
+
 @FunctionParameter(name = "value")
 private class CubeRoot : AbstractFunction() {
     override fun evaluate(
         expression: Expression, functionToken: Token, vararg parameterValues: EvaluationValue,
     ): EvaluationValue {
         val value = parameterValues[0].numberValue
-        if (value.signum() == 0) return expression.convertValue(BigDecimal.ZERO)
-        checkMagnitude(value, functionToken)
-        // big-math 的 root 以 Double 估计初值；先缩放至正常范围，避免极小值初值下溢。
-        val shift = Math.floorDiv(BigDecimalMath.exponent(value.abs()), 3)
-        val root = BigDecimalMath.root(
-            value.abs().scaleByPowerOfTen(-3 * shift), BigDecimal(3), expression.configuration.mathContext,
-        ).scaleByPowerOfTen(shift)
+        val root = scaledRoot(value.abs(), 3, expression.configuration.mathContext, functionToken)
         return expression.convertValue(if (value.signum() < 0) root.negate() else root)
     }
+}
+
+// 将输入缩放到正常数量级，避免 big-math 使用 Double 初值时下溢。
+// Android 12（minSdk 31）没有 BigDecimal.sqrt，复用已有依赖处理两种根。
+private fun scaledRoot(value: BigDecimal, degree: Int, context: MathContext, token: Token): BigDecimal {
+    if (value.signum() == 0) return BigDecimal.ZERO
+    checkMagnitude(value, token)
+    val shift = Math.floorDiv(BigDecimalMath.exponent(value), degree)
+    val normalized = value.scaleByPowerOfTen(-degree * shift)
+    val root = if (degree == 2) BigDecimalMath.sqrt(normalized, context)
+        else BigDecimalMath.root(normalized, BigDecimal(degree), context)
+    return root.scaleByPowerOfTen(shift)
 }
 
 private fun checkMagnitude(value: BigDecimal, token: Token) {

@@ -59,6 +59,13 @@ class CalcEngineTest {
         assertEquals(0.125, eval("2^(-3)"), 1e-12)
         assertEquals(0.5, eval("4^(-0.5)"), 1e-12)
         assertEquals(7.52316384526264e-37, eval("2^(-120)"), 1e-48)
+        assertEquals("1E-50", formatResult(Eval.evaluate("SQRT(10^(-100))", true)))
+        assertEquals("1E-200", formatResult(Eval.evaluate("SQRT(1E-400)", true)))
+        assertEquals("0", formatResult(Eval.evaluate("SQRT(0)", true)))
+        assertThrows(CalcException::class.java) { Eval.evaluate("SQRT(-1)", true) }
+        for (text in listOf("ROUND(1.234,2)", "FLOOR(1.2)", "CEILING(1.2)")) {
+            assertThrows(text, CalcException::class.java) { Eval.evaluate(text, true) }
+        }
         assertEquals("1E-110", formatResult(Eval.evaluate("CBRT(1E-330)", true)))
         assertEquals(-3.0, eval("CBRT(-27)"), 1e-12)
         assertEquals(1.0, eval("2sin(30)"), 1e-12)
