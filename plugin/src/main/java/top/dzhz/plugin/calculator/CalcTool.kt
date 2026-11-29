@@ -30,14 +30,12 @@ internal class CalcTool(private val store: CalcStore) : PluginTool {
         }
 
         return try {
-            val tokens = Scanner.scan(expression)
-            if (tokens.isEmpty()) return "expression 是空的"
-            val value = Eval.evaluate(tokens, deg)
+            val value = Eval.evaluate(expression, deg)
             buildString {
-                append(tokens.display())
+                append(expression)
                 append(" = ")
                 append(formatResult(value))
-                if (tokens.any { it is Tok.Fn && it.name in ANGLE_FNS }) {
+                if (ANGLE_FNS.containsMatchIn(expression)) {
                     append(if (deg) "（角度制）" else "（弧度制）")
                 }
             }
@@ -48,6 +46,6 @@ internal class CalcTool(private val store: CalcStore) : PluginTool {
 
     private companion object {
         /** 这些函数吃 / 吐的角度受 DEG / RAD 影响。 */
-        val ANGLE_FNS = setOf("sin", "cos", "tan", "asin", "acos", "atan")
+        val ANGLE_FNS = Regex("""(?i)\b(?:sin|cos|tan|asin|acos|atan)\s*\(""")
     }
 }

@@ -47,7 +47,8 @@ internal class HistoryPage(private val store: CalcStore) : PluginPage() {
             actionId.startsWith("h:fill:") -> {
                 val index = actionId.removePrefix("h:fill:").toIntOrNull() ?: return
                 val entry = store.history.list().getOrNull(index) ?: return
-                store.state.fill(entry.expr)
+                if (entry.angleDeg == null) store.state.fill(entry.result)
+                else store.state.fill(entry.expr, entry.angleDeg)
                 confirmClear = false
             }
 
@@ -63,7 +64,7 @@ internal class HistoryPage(private val store: CalcStore) : PluginPage() {
             children.add(UiEmptyNode("还没有历史记录", "在计算器里按 = 就会记一条"))
         } else {
             children.add(
-                UiTextNode("最近 ${items.size} 条，点一条放回计算器", style = UiTextStyle.Caption, secondary = true),
+                UiTextNode("最近 ${items.size} 条，点一条放回计算器（旧记录回填结果）", style = UiTextStyle.Caption, secondary = true),
             )
             // 按天分组：今天 / 昨天 / 月-日，每组带条数
             var firstGroup = true

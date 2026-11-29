@@ -142,7 +142,7 @@ internal class CalcPage(private val store: CalcStore) : PluginPage() {
     private fun keypad(): UiNode = UiGridNode(
         columns = 4,
         children = listOf(
-            key("AC", "k:ac"), key("⌫", "k:del"), key("%", "k:%"), key("÷", "k:/", true),
+            key("AC", "k:ac"), key("⌫", "k:del"), key("÷100", "k:%"), key("÷", "k:/", true),
             key("7", "k:7"), key("8", "k:8"), key("9", "k:9"), key("×", "k:*", true),
             key("4", "k:4"), key("5", "k:5"), key("6", "k:6"), key("−", "k:-", true),
             key("1", "k:1"), key("2", "k:2"), key("3", "k:3"), key("+", "k:+", true),
@@ -170,7 +170,7 @@ internal class CalcPage(private val store: CalcStore) : PluginPage() {
 
         val NORMAL_KEYS = listOf(
             Key("sin", "f:sin"), Key("cos", "f:cos"), Key("tan", "f:tan"),
-            Key("ln", "f:ln"), Key("log", "f:log"), Key("√", "f:√"),
+            Key("ln", "f:ln"), Key("log₁₀", "f:log"), Key("√", "f:√"),
             Key("x²", "k:sq"), Key("xʸ", "k:pow"), Key("1/x", "k:inv"), Key("n!", "k:!"),
             Key("π", "k:pi"), Key("e", "k:e"), Key("(", "k:("), Key(")", "k:)"),
         )

@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-internal class HistoryEntry(val expr: String, val result: String, val at: Long)
+internal class HistoryEntry(val expr: String, val result: String, val at: Long, val angleDeg: Boolean? = null)
 
 /** 历史记录，存在插件自己的 dataDir 里，覆盖安装不丢。 */
 internal class HistoryStore(dir: String) {
@@ -18,9 +18,9 @@ internal class HistoryStore(dir: String) {
 
     fun list(): List<HistoryEntry> = items
 
-    fun add(expr: String, result: String) {
+    fun add(expr: String, result: String, angleDeg: Boolean) {
         if (expr.isBlank() || result.isBlank()) return
-        items.add(0, HistoryEntry(expr, result, System.currentTimeMillis()))
+        items.add(0, HistoryEntry(expr, result, System.currentTimeMillis(), angleDeg))
         while (items.size > LIMIT) items.removeAt(items.size - 1)
         save()
     }
@@ -36,7 +36,8 @@ internal class HistoryStore(dir: String) {
             val arr = JSONArray(file.readText())
             for (i in 0 until arr.length()) {
                 val o = arr.optJSONObject(i) ?: continue
-                items.add(HistoryEntry(o.optString("expr"), o.optString("result"), o.optLong("at")))
+                items.add(HistoryEntry(o.optString("expr"), o.optString("result"), o.optLong("at"),
+                    if (o.has("angleDeg") && !o.isNull("angleDeg")) o.optBoolean("angleDeg") else null))
             }
         } catch (e: Exception) {
             // 文件坏了就当没有历史，不影响用
@@ -51,7 +52,8 @@ internal class HistoryStore(dir: String) {
                     JSONObject()
                         .put("expr", item.expr)
                         .put("result", item.result)
-                        .put("at", item.at),
+                        .put("at", item.at)
+                        .put("angleDeg", item.angleDeg ?: JSONObject.NULL),
                 )
             }
             file.writeText(arr.toString())

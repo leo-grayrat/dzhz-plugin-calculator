@@ -7,19 +7,27 @@
 
 ## 功能
 
-- 标准键盘：四则、括号外的百分比（`100+10%` = 110）、正负号、退格、AC
+- 标准键盘：四则、除以 100（`÷100`）、正负号、退格、AC
 - 科学键盘：`sin cos tan / asin acos atan`、`ln log`、`√ ∛`、`x² x³ xʸ`、`1/x`、`n!`、`π e`、括号
 - 角度制 / 弧度制切换，`2nd` 切反函数
 - 记忆键 `MC MR M+ M-`
-- 历史记录：每按一次 `=` 记一条，最多 100 条，存在插件自己的目录里，点一条可以放回计算器
+- 历史记录：每按一次 `=` 记一条，最多 100 条，存在插件自己的目录里，点一条可以放回计算器（旧版记录保留，点击回填原结果）
 - 小岱工具 `calc` 使用同一个计算内核：必填 `expression`，可选 `angle`（`deg` 角度制 / `rad` 弧度制 / `auto` 跟随界面开关，默认 `auto`）。表达式里用了三角函数时，结果后面会注明这次按哪种单位算的（`sin(30) = 0.5（角度制）`）。安装后在插件详情页开启「允许小岱调用」。声明和校验规则见[宿主插件文档](https://github.com/xjtu-dzhz/dzhz/blob/dev/docs/plugins.md)。
+
+## 计算内核
+
+使用 [EvalEx 3.8.0](https://github.com/ezylang/EvalEx/tree/3.8.0)（Apache-2.0），通过 Gradle 引入；许可证见 [extra/licenses/EvalEx.txt](extra/licenses/EvalEx.txt)，随插件包分发。
+
+键盘和小岱直接使用 EvalEx 表达式，不再维护自研词法分析、语法树或求值器。常用函数为 `LOG`（自然对数）、`LOG10`（常用对数）、`SQRT`、`FACT`、`SIN` 等。立方根调用 Java 标准库；角度切换使用 EvalEx 自带的角度/弧度函数。阶乘限制为 0–1000 的整数。
+
+百分比键改为 ÷100；表达式里的 `%` 是取余。平方、立方、阶乘、倒数、取负和 ÷100 按键作用于整条当前表达式，显示相应括号。小岱直接使用 `FACT(5)`、`100*1.1` 等标准表达式。旧版历史不重新解释，点击只回填原结果。
 
 ## 结构
 
 ```
 plugin/src/main/java/top/dzhz/plugin/calculator/
 ├── CalcPlugin.kt      入口（PluginEntry / Plugin）
-├── CalcEngine.kt      词法、递归下降语法分析、求值、数字格式化
+├── CalcEngine.kt      EvalEx 配置、调用与数字格式化
 ├── CalcState.kt       键盘输入状态机
 ├── CalcStore.kt       页面之间共享的状态
 ├── HistoryStore.kt    历史记录（JSON，落在 dataDir）

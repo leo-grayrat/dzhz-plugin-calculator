@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "dzhz.calc",
   "name": "计算器",
-  "summary": "标准与科学两套键盘，四则、括号、百分比、幂与阶乘、三角与对数，带角度制和记忆键，历史记录留在本地。",
+  "summary": "标准与科学两套键盘，使用 EvalEx 计算，支持四则、括号、幂与阶乘、三角与对数、角度制和记忆键，历史记录留在本地。",
   "version": "0.1.4",
   "versionCode": 5,
   "minAppVersionCode": 101,
@@ -38,14 +38,14 @@
           "type": "function",
           "function": {
             "name": "calc",
-            "description": "算一个数学表达式。支持 + - * / ^ ! % 和括号，以及 sin cos tan asin acos atan ln log log10 exp sqrt cbrt pi e。三角函数的单位用 angle 指定：deg 角度制、rad 弧度制；不写就跟随计算器界面上的 DEG / RAD 开关。只要式子里用了三角函数，结果末尾会注明这次按哪种单位算的。",
+            "description": "使用 EvalEx 计算数学表达式。支持 + - * / ^、括号、SIN COS TAN ASIN ACOS ATAN、LOG（自然对数）、LOG10、SQRT、CBRT、FACT、PI、E。阶乘写 FACT(5)，指数写 E^2；% 是取余，百分比用 /100。angle 指定三角函数角度制 deg 或弧度制 rad，不传则跟随界面。",
             "parameters": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "expression": {
                   "type": "string",
-                  "description": "要算的表达式，例如 (3+4)*2^3 或 sin(30)。三角函数请配合 angle 一起给。"
+                  "description": "EvalEx 表达式，例如 (3+4)*2^3、LOG10(1000)、FACT(5)、SIN(30)。三角函数请配合 angle。"
                 },
                 "angle": {
                   "type": "string",

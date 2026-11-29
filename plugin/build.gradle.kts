@@ -29,5 +29,6 @@ android {
 
 dependencies {
     implementation(project(":plugin-api"))
+    implementation("com.ezylang:EvalEx:3.8.0")
     testImplementation("junit:junit:4.13.2")
 }
