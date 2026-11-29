@@ -5,6 +5,7 @@ import com.ezylang.evalex.EvaluationException
 import com.ezylang.evalex.Expression
 import com.ezylang.evalex.config.ExpressionConfiguration
 import com.ezylang.evalex.config.MapBasedFunctionDictionary
+import com.ezylang.evalex.config.MapBasedOperatorDictionary
 import com.ezylang.evalex.data.EvaluationValue
 import com.ezylang.evalex.functions.AbstractFunction
 import com.ezylang.evalex.functions.FunctionParameter
@@ -25,7 +26,16 @@ internal object Eval {
     private val radians = configuration(false)
 
     private fun configuration(deg: Boolean): ExpressionConfiguration {
-        val standard = ExpressionConfiguration.defaultConfiguration().functionDictionary
+        val defaults = ExpressionConfiguration.defaultConfiguration()
+        val standard = defaults.functionDictionary
+        val operators = MapBasedOperatorDictionary()
+        for (name in listOf("+", "-")) {
+            operators.addOperator(name, defaults.operatorDictionary.getPrefixOperator(name))
+        }
+        for (name in listOf("+", "-", "*", "/", "%")) {
+            operators.addOperator(name, defaults.operatorDictionary.getInfixOperator(name))
+        }
+        operators.addOperator("^", DecimalPower())
         val functions = MapBasedFunctionDictionary()
         for (name in listOf("ABS", "LOG", "LOG10", "SQRT", "ROUND", "FLOOR", "CEILING")) {
             functions.addFunction(name, standard.getFunction(name))
@@ -38,19 +48,30 @@ internal object Eval {
         functions.addFunction("CBRT", CubeRoot())
         return ExpressionConfiguration.builder()
             .functionDictionary(functions)
+            .operatorDictionary(operators)
             .mathContext(MathContext.DECIMAL128)
             .powerOfPrecedence(OperatorIfc.OPERATOR_PRECEDENCE_POWER_HIGHER)
             .maxRecursionDepth(1000)
             .arraysAllowed(false)
             .structuresAllowed(false)
-            .build().also { it.operatorDictionary.addOperator("^", DecimalPower()) }
+            .build()
     }
 
     fun evaluate(expression: String, deg: Boolean): BigDecimal {
         if (expression.isBlank()) throw CalcException("还没输入")
         if (expression.length > MAX_LENGTH) throw CalcException("表达式太长")
         return try {
-            val value = Expression(expression, if (deg) degrees else radians).evaluate()
+            val parsed = Expression(expression, if (deg) degrees else radians)
+            // 使用 EvalEx 已解析的节点，只允许数学字面量与常量，禁止字符串参与运算。
+            for (node in parsed.allASTNodes) {
+                val token = node.token
+                if (token.type == Token.TokenType.STRING_LITERAL ||
+                    (token.type == Token.TokenType.VARIABLE_OR_CONSTANT &&
+                        !token.value.equals("PI", true) && !token.value.equals("E", true))) {
+                    throw CalcException("仅支持数字、PI、E 和数学函数")
+                }
+            }
+            val value = parsed.evaluate()
             if (!value.isNumberValue) throw CalcException("结果不是数字")
             value.numberValue ?: throw CalcException("结果不是数字")
         } catch (e: CalcException) {

@@ -18,7 +18,7 @@
 
 使用 [EvalEx 3.8.0](https://github.com/ezylang/EvalEx/tree/3.8.0)（Apache-2.0），通过 Gradle 引入；许可证见 [extra/licenses/EvalEx.txt](extra/licenses/EvalEx.txt)，随插件包分发。
 
-键盘和小岱直接使用 EvalEx 表达式，不再维护自研词法分析、语法树或求值器。常用函数为 `LOG`（自然对数）、`LOG10`（常用对数）、`SQRT`、`FACT`、`SIN` 等。幂和立方根调用 [big-math 2.3.2](https://github.com/eobermuhlner/big-math/tree/v2.3.2)（MIT，[许可证](extra/licenses/big-math.txt)），避免 EvalEx 负指数的精度问题及 Double 下溢。角度切换使用 EvalEx 自带的角度/弧度函数，保留正切定义域检查。阶乘限制为 0–1000 的整数；幂指数绝对值限制为 10000，幂和立方根的输入量级也有限制。
+键盘和小岱直接使用 EvalEx 表达式，不再维护自研词法分析、语法树或求值器。仅开放数学运算符、数学函数和 PI、E 常量，不支持字符串、逻辑比较或日期运算。常用函数为 `LOG`（自然对数）、`LOG10`（常用对数）、`SQRT`、`FACT`、`SIN` 等。幂和立方根调用 [big-math 2.3.2](https://github.com/eobermuhlner/big-math/tree/v2.3.2)（MIT，[许可证](extra/licenses/big-math.txt)），避免 EvalEx 负指数的精度问题及 Double 下溢。角度切换使用 EvalEx 自带的角度/弧度函数，保留正切定义域检查。阶乘限制为 0–1000 的整数；幂指数绝对值限制为 10000，幂和立方根的输入量级也有限制。
 
 百分比键改为 ÷100；表达式里的 `%` 是取余。平方、立方、阶乘、倒数、取负和 ÷100 按键作用于整条当前表达式，并将完整结果分组，方便继续计算。小岱直接使用 `FACT(5)`、`100*1.1` 等标准表达式。旧版历史不重新解释，点击只回填原结果。
 

@@ -39,6 +39,19 @@ class CalcEngineTest {
         }
     }
 
+    @Test fun mathOnly() {
+        for (text in listOf("\"x\"+1E1000", "1+\"2\"", "TRUE+1", "NULL+1",
+            "DT_FORMAT_LOCAL_DATE+1", "2<3", "!0")) {
+            assertThrows(text, CalcException::class.java) { Eval.evaluate(text, true) }
+        }
+        assertEquals(3.0, eval("1+2"), 1e-12)
+        assertEquals(512.0, eval("2^3^2"), 1e-12)
+        assertEquals(Math.PI + Math.E, eval("pi+e"), 1e-12)
+        assertEquals(1.0, eval("2sin(30)"), 1e-12)
+        // Preserve genuine nonzero small values instead of applying an absolute cutoff.
+        assertEquals(1e-13, eval("SIN(1E-13)", false), 1e-25)
+    }
+
     @Test fun numericRegression() {
         assertEquals(1.0, eval("TAN(45)"), 1e-12)
         assertThrows(CalcException::class.java) { Eval.evaluate("TAN(90)", true) }
