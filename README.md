@@ -12,7 +12,7 @@
 - 角度制 / 弧度制切换，`2nd` 切反函数
 - 记忆键 `MC MR M+ M-`
 - 历史记录：每按一次 `=` 记一条，最多 100 条，存在插件自己的目录里，点一条可以放回计算器
-- 小岱工具 `calc` 使用同一个计算内核，接收且只接收一个字符串字段 `expression`。安装后在插件详情页开启「允许小岱调用」。声明和校验规则见[宿主插件文档](https://github.com/xjtu-dzhz/dzhz/blob/dev/docs/plugins.md)。
+- 小岱工具 `calc` 使用同一个计算内核：必填 `expression`，可选 `angle`（`deg` 角度制 / `rad` 弧度制 / `auto` 跟随界面开关，默认 `auto`）。表达式里用了三角函数时，结果后面会注明这次按哪种单位算的（`sin(30) = 0.5（角度制）`）。安装后在插件详情页开启「允许小岱调用」。声明和校验规则见[宿主插件文档](https://github.com/xjtu-dzhz/dzhz/blob/dev/docs/plugins.md)。
 
 ## 结构
 
